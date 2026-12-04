@@ -60,3 +60,16 @@ install(TARGETS z DESTINATION libexec/darling/usr/lib)
 foreach(LINK_NAME IN ITEMS "libz.1.1.3.dylib" "libz.1.2.5.dylib" "libz.1.2.8.dylib" "libz.1.2.11.dylib" "libz.dylib")
 	InstallSymlink("libz.1.dylib" "${CMAKE_INSTALL_PREFIX}/libexec/darling/usr/lib/${LINK_NAME}")
 endforeach()
+
+# The ppc slice (opt-in, see cmake/darling_ppc.cmake): zlib is plain C (the vector optimisation is for the Intel slices)
+if (DARLING_PPC)
+	set_source_files_properties(zlib/zutil.c PROPERTIES PPC_COMPILE_FLAGS "-Dfdopen=fdopen")
+	darling_ppc_library(z
+		SOURCES ${zlib_sources}
+		DEFINITIONS -D_LARGEFILE64_SOURCE=1 -DUSE_MMAP
+		OUTPUT_NAME libz.1.dylib
+		INSTALL_NAME /usr/lib/libz.1.dylib
+		LIBRARIES system_kernel system_c system_malloc platform
+		STATIC_LIBGCC)
+	darling_ppc_merge(z z)
+endif ()
