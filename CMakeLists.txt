@@ -21,7 +21,13 @@ add_definitions(
 	-D_LARGEFILE64_SOURCE=1
 
 	-DUSE_MMAP
-	-DVEC_OPTIMIZE
+	# DARLING: Apple's zlib-100 turns VEC_OPTIMIZE into real SIMD: adler32.c calls
+	# adler32_vec() and crc32.c includes <machine/cpu_capabilities.h>, which for userland
+	# (no KERNEL_PRIVATE) pulls in <System/i386/cpu_capabilities.h> from the System
+	# framework headers Darling does not ship, and the vectorised entry points live in
+	# AddOn/ZAssembly/*.s, which this build does not compile.  The scalar paths are what
+	# Darling built before this update, so VEC_OPTIMIZE stays off.
+	#-DVEC_OPTIMIZE
 )
 
 set(zlib_sources
